@@ -451,90 +451,248 @@ body {
     font-size: 16px;
     overflow-y: auto;
     overflow-x: hidden;
+    height: auto;
+    min-height: 100vh;
   }
 
-  /* Hide decorative corners on mobile */
+  /* Force background grid to display */
+  .background-grid {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0 !important;
+  }
+
+  .background-grid::after {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  /* Hide ALL decorative corners on mobile */
   .corner-tl,
   .corner-bl,
   .corner-br {
+    display: none !important;
+  }
+
+  /* Completely restructure top-right corner for mobile */
+  .corner-tr {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    width: 100%;
+    background: var(--bg-color);
+    z-index: 1000;
+    border-bottom: 2px solid var(--text-color);
+    padding: 0;
+  }
+
+  /* Make status board horizontal and compact */
+  .status-block {
+    font-size: 0.7rem;
+    padding: 8px 12px;
+    margin-bottom: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .status-block .row {
+    margin-bottom: 0;
+    gap: 0.5rem;
+  }
+
+  /* Hide status block corners on mobile */
+  .status-corner-tl,
+  .status-corner-tr,
+  .status-corner-bl,
+  .status-corner-br {
     display: none;
   }
 
-  /* Reposition top-right corner to be accessible */
-  .corner-tr {
-    position: fixed;
-    top: 10px;
-    right: 10px;
-    z-index: 100;
-  }
-
-  /* Make status board more compact */
-  .status-block {
-    font-size: 0.9rem;
-    padding: 12px;
-    margin-bottom: 1rem;
-  }
-
-  /* Make menu more mobile-friendly */
+  /* Mobile menu - make it collapsible */
   .corner-menu {
-    padding: 10px;
+    padding: 0;
+    margin-top: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    background: var(--bg-color);
+    border-top: 1px solid var(--text-color);
+  }
+
+  .corner-menu.mobile-open {
+    max-height: 400px;
+    padding: 1rem;
+  }
+
+  .corner-menu ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
   .corner-menu li {
-    font-size: 1.3rem;
-    margin-bottom: 0.5rem;
+    font-size: 1.5rem;
+    margin-bottom: 0;
+    text-align: center;
   }
 
-  /* Adjust content stage for mobile */
+  /* Hide menu bracket decorations */
+  .menu-corner-tl,
+  .menu-corner-tr,
+  .menu-corner-bl,
+  .menu-corner-br {
+    display: none;
+  }
+
+  /* Add hamburger menu button */
+  .corner-tr::after {
+    content: '☰ MENU';
+    display: block;
+    text-align: center;
+    font-size: 1.2rem;
+    padding: 0.5rem;
+    cursor: pointer;
+    border-top: 1px solid var(--text-color);
+    font-family: var(--font-main);
+  }
+
+  /* Adjust content stage for mobile - optimize space usage */
   .content-stage {
     position: relative;
     top: auto;
     left: auto;
     width: 100%;
     max-width: 100%;
-    padding: 1rem;
-    padding-top: 0;
-    margin-top: 0;
+    padding: 0.75rem;
+    margin-top: 90px;
+    /* Reduced from 120px */
     max-height: none;
     overflow-y: visible;
   }
 
-  /* Make center stage work on mobile */
+  /* Make center stage work on mobile - center vertically */
   .center-stage {
-    position: relative;
-    top: auto;
-    left: auto;
-    transform: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     padding: 1rem;
-    width: 100%;
-    margin-top: 2rem;
+    width: 90%;
+    max-width: 400px;
+    z-index: 10;
   }
 
-  /* Scale down ASCII title */
+  /* Ensure bracket frame is visible on mobile */
+  .bracket-frame {
+    position: absolute;
+    top: -15px;
+    left: -15px;
+    right: -15px;
+    bottom: 80px;
+    pointer-events: none;
+  }
+
+  /* Scale down ASCII title significantly */
   .ascii-title {
-    font-size: 8px;
-    line-height: 8px;
+    font-size: 6px;
+    line-height: 6px;
+    max-width: 100%;
+    overflow: visible;
   }
 
   /* Adjust terminal for mobile */
   .terminal-lines {
-    font-size: 1.2rem;
+    font-size: 1rem;
     margin-bottom: 1rem;
+    line-height: 1.3;
   }
 
-  /* Hide background grid on mobile for performance */
+  /* Keep background grid consistent with desktop */
+  .background-grid,
   .background-grid::after {
-    display: none;
+    opacity: 1;
+    z-index: 0;
+  }
+
+  /* Ensure terminal is below fixed center-stage */
+  .terminal-lines {
+    position: relative;
+    z-index: 1;
   }
 
   /* Adjust page layout titles */
   .content-stage h2 {
-    font-size: 2.5rem !important;
+    font-size: 1.8rem !important;
+    margin-bottom: 0.5rem !important;
+    font-weight: bold !important;
+  }
+
+  .content-stage h3 {
+    font-size: 1.1rem !important;
   }
 
   /* Make body text more readable */
-  .content-stage div[style*="fontSize"] {
-    font-size: 1.2rem !important;
+  .content-stage div[style*="fontSize"],
+  .content-stage p {
+    font-size: 0.95rem !important;
+    line-height: 1.4 !important;
+  }
+
+  /* Size navigation links properly */
+  .content-stage a,
+  .content-stage ul li {
+    font-size: 1.1rem !important;
+  }
+
+  /* Fix profile cards on mobile */
+  .content-stage .grid {
+    grid-template-columns: 1fr !important;
+    gap: 1.5rem !important;
+    justify-items: center !important;
+    width: 100% !important;
+  }
+
+  /* Adjust action bar buttons */
+  .action-bar button {
+    font-size: 0.9rem;
+    padding: 10px 16px;
+  }
+
+  /* Fix hero section on mobile */
+  .center-stage .ascii-title {
+    margin: 0.5rem 0 1rem 0;
+  }
+
+  /* Fix gallery grid for mobile */
+  .content-stage .grid.grid-cols-2,
+  .content-stage .grid.grid-cols-3,
+  .content-stage .grid.grid-cols-4 {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0.75rem !important;
+    auto-rows: 150px !important;
+  }
+
+  /* Reduce achievement image sizes */
+  .content-stage img {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  /* ProfileCard mobile optimization */
+  .perspective-1000 {
+    max-width: 100% !important;
+  }
+
+  .center-stage .action-bar {
+    margin-top: 3rem;
   }
 }
 
@@ -542,8 +700,8 @@ body {
 
   /* Extra small devices */
   .status-block {
-    font-size: 0.75rem;
-    padding: 8px;
+    font-size: 0.6rem;
+    padding: 6px 10px;
   }
 
   .corner-menu li {
@@ -551,16 +709,26 @@ body {
   }
 
   .content-stage h2 {
-    font-size: 2rem !important;
+    font-size: 1.25rem !important;
   }
 
   .terminal-lines {
+    font-size: 0.9rem;
+  }
+
+  .corner-tr::after {
     font-size: 1rem;
   }
 
-  /* Adjust action bar buttons */
-  .action-bar button {
-    font-size: 1rem;
-    padding: 10px 15px;
+  .ascii-title {
+    font-size: 5px;
+    line-height: 5px;
+  }
+
+  /* Further optimize gallery for small screens */
+  .content-stage .grid.grid-cols-2,
+  .content-stage .grid.grid-cols-3,
+  .content-stage .grid.grid-cols-4 {
+    auto-rows: 120px !important;
   }
 }

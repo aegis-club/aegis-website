@@ -1,0 +1,443 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+
+  .transform-style-3d {
+    transform-style: preserve-3d;
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+
+  .rotate-y-180 {
+    transform: rotateY(180deg);
+  }
+}
+
+:root {
+  --bg-color: #000000;
+  --text-color: #f2f2f2;
+  --accent-green: #9acd32;
+  /* Yellow-green from screenshot */
+  --accent-grey: #404040;
+  --font-main: "Pixelify Sans", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-main);
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+  font-size: 20px;
+  /* VT323 is a bit small, bumping base size */
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  image-rendering: pixelated;
+}
+
+/* Background Grid Pattern (+) */
+.background-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
+    radial-gradient(circle, #333 1px, transparent 1px);
+  background-size: 20px 20px;
+  z-index: -1;
+}
+
+/* Making the dots look more like small crosses or pixel dots */
+.background-grid::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: linear-gradient(0deg, transparent 95%, rgba(255, 255, 255, 0.05) 50%),
+    linear-gradient(90deg, transparent 95%, rgba(255, 255, 255, 0.05) 50%);
+  background-size: 20px 20px;
+}
+
+
+/* --- Layout Components --- */
+
+/* Top Left */
+.corner-tl {
+  position: absolute;
+  top: 30px;
+  left: 30px;
+  text-align: left;
+}
+
+.terminal-lines {
+  margin-bottom: 2rem;
+  line-height: 1.5;
+  font-size: 2.0rem;
+}
+
+.pixel-deco-tl {
+  width: 100px;
+  height: 100px;
+  background:
+    conic-gradient(from 0deg at 50% 50%, var(--accent-grey) 25%, transparent 25%),
+    linear-gradient(45deg, var(--accent-green) 25%, transparent 25%);
+  background-size: 20px 20px;
+  /* Abstract placeholder for the glitch art */
+  opacity: 0.8;
+  filter: drop-shadow(4px 4px 0 var(--text-color));
+}
+
+/* Top Right */
+.corner-tr {
+  position: absolute;
+  top: 30px;
+  right: 30px;
+  text-align: right;
+}
+
+.status-block {
+  margin-bottom: 2rem;
+  font-size: 1.3rem;
+  position: relative;
+  padding: 24px;
+}
+
+.status-corner-tl,
+.status-corner-tr,
+.status-corner-bl,
+.status-corner-br {
+  position: absolute;
+  /* Remove pixel border sizing */
+  width: auto;
+  height: auto;
+  border: none;
+  font-family: var(--font-main);
+  font-weight: 300;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.status-corner-tl::before,
+.status-corner-tr::before,
+.status-corner-bl::before,
+.status-corner-br::before {
+  content: '+';
+}
+
+.status-corner-tl {
+  top: -8px;
+  left: -5px;
+}
+
+.status-corner-tr {
+  top: -8px;
+  right: -5px;
+}
+
+.status-corner-bl {
+  bottom: -8px;
+  left: -5px;
+}
+
+.status-corner-br {
+  bottom: -8px;
+  right: -5px;
+}
+
+.status-block .row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-bottom: 0.2rem;
+}
+
+.corner-menu {
+  position: relative;
+  padding: 20px;
+  margin-top: 1rem;
+}
+
+.corner-menu ul {
+  list-style: none;
+}
+
+.corner-menu li {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Hover: Shift right */
+.corner-menu li:hover {
+  transform: translateX(10px);
+}
+
+/* Hover: Arrow before */
+.corner-menu li::before {
+  content: '→';
+  position: absolute;
+  left: -35px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  font-family: var(--font-main);
+}
+
+.corner-menu li:hover::before {
+  opacity: 1;
+}
+
+/* Menu Brackets */
+.menu-corner-tl,
+.menu-corner-tr,
+.menu-corner-bl,
+.menu-corner-br {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--text-color);
+}
+
+.menu-corner-tl {
+  top: 0;
+  left: 0;
+  border-right: none;
+  border-bottom: none;
+}
+
+.menu-corner-tr {
+  top: 0;
+  right: 0;
+  border-left: none;
+  border-bottom: none;
+}
+
+.menu-corner-bl {
+  bottom: 0;
+  left: 0;
+  border-right: none;
+  border-top: none;
+}
+
+.menu-corner-br {
+  bottom: 0;
+  right: 0;
+  border-left: none;
+  border-top: none;
+}
+
+.corner-bracket {
+  position: absolute;
+  top: 0;
+  right: -10px;
+  width: 20px;
+  height: 20px;
+  border-top: 2px solid var(--text-color);
+  border-right: 2px solid var(--text-color);
+}
+
+/* Center Stage */
+.center-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  width: auto;
+}
+
+.content-stage {
+  position: absolute;
+  top: 1vh;
+  left: 5vw;
+  width: 80vw;
+  text-align: left;
+  /* Ensure it doesn't overlap with the right menu too much */
+  max-width: 75vw;
+  max-height: 100vh;
+  overflow-y: auto;
+  padding-right: 1rem;
+  /* Space for scrollbar */
+}
+
+/* Custom Scrollbar */
+.content-stage::-webkit-scrollbar {
+  width: 10px;
+}
+
+.content-stage::-webkit-scrollbar-track {
+  background: #111;
+  border-left: 1px solid var(--text-color);
+}
+
+.content-stage::-webkit-scrollbar-thumb {
+  background: var(--text-color);
+  border: 1px solid #111;
+}
+
+.content-stage::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-green);
+}
+
+.ascii-title {
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  /* Small font size to fit */
+  line-height: 11px;
+  white-space: pre;
+  margin: 1rem 0 3rem 0;
+  position: relative;
+  z-index: 10;
+  text-align: left;
+  /* ASCII art usually needs left or center-block align */
+  display: inline-block;
+  /* allows centering with text-align center on parent */
+  color: var(--text-color);
+  font-weight: bold;
+}
+
+@media (min-width: 800px) {
+  .ascii-title {
+    font-size: 16px;
+    line-height: 16px;
+  }
+}
+
+.flag-icon {
+  margin-bottom: 0.5rem;
+}
+
+/* Bracket Frame around Title (Decorative corners) */
+.bracket-frame {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  right: -20px;
+  bottom: 80px;
+  /* Cut off before buttons */
+  pointer-events: none;
+}
+
+.br-tl,
+.br-tr,
+.br-bl,
+.br-br {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--text-color);
+}
+
+.br-tl {
+  top: 0;
+  left: 0;
+  border-right: none;
+  border-bottom: none;
+}
+
+.br-tr {
+  top: 0;
+  right: 0;
+  border-left: none;
+  border-bottom: none;
+}
+
+.br-bl {
+  bottom: 0;
+  left: 0;
+  border-right: none;
+  border-top: none;
+}
+
+.br-br {
+  bottom: 0;
+  right: 0;
+  border-left: none;
+  border-top: none;
+}
+
+
+/* Action Bar (Buttons) */
+.action-bar {
+  display: flex;
+  border: 1px solid var(--text-color);
+  background: transparent;
+  /* Center the button since it's just one now */
+  justify-content: center;
+}
+
+.action-bar button {
+  background: none;
+  border: none;
+  /* border-right: 1px solid #000; removed since single button */
+  padding: 15px 30px;
+  font-family: var(--font-main);
+  font-size: 1.5rem;
+  color: var(--text-color);
+  /* Ensure button text uses var */
+  cursor: pointer;
+  text-align: center;
+  width: 100%;
+  /* Fill the frame */
+}
+
+/* 
+.action-bar button:last-child {
+    border-right: none;
+} 
+*/
+
+.action-bar button:hover {
+  background: #333;
+}
+
+/* Bottom Corners */
+.corner-bl {
+  position: absolute;
+  bottom: 30px;
+  left: 30px;
+}
+
+.pixel-deco-bl {
+  width: 80px;
+  height: 80px;
+  background:
+    linear-gradient(135deg, transparent 50%, var(--text-color) 50%);
+  background-size: 10px 10px;
+}
+
+.corner-br {
+  position: absolute;
+  bottom: 30px;
+  right: 30px;
+}
+
+.pixel-deco-br {
+  width: 60px;
+  height: 100px;
+  background: var(--accent-green);
+  /* Simple pixel noise simulation */
+  background-image: linear-gradient(45deg, var(--text-color) 25%, transparent 25%);
+  background-size: 4px 4px;
+}

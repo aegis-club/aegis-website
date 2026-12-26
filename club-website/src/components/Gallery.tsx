@@ -1,85 +1,98 @@
-import React, { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { Photo } from '../data/gallery';
+import { photo } from '../lib/cloudinary';
 
-interface GalleryImage {
-    id: string;
-    src: string;
-    alt: string;
-    span?: 'small' | 'medium' | 'large'; // Controls the size
+export interface CaptionedPhoto extends Photo {
+  event: string;
 }
 
-interface GalleryProps {
-    images: GalleryImage[];
-}
+const Lightbox: React.FC<{
+  photos: CaptionedPhoto[];
+  index: number;
+  onMove: (index: number) => void;
+  onClose: () => void;
+}> = ({ photos, index, onMove, onClose }) => {
+  const ref = useRef<HTMLDialogElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const current = photos[index];
+  const step = (by: number) => onMove((index + by + photos.length) % photos.length);
 
-export const Gallery: React.FC<GalleryProps> = ({ images }) => {
-    const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
 
-    const getSpanClass = (span?: 'small' | 'medium' | 'large') => {
-        switch (span) {
-            case 'large':
-                return 'row-span-2';
-            case 'medium':
-                return 'row-span-1';
-            case 'small':
-            default:
-                return 'row-span-1';
-        }
-    };
+  return (
+    <dialog
+      ref={ref}
+      className="lightbox"
+      aria-label={`${current.event} photos`}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowRight') step(1);
+        if (e.key === 'ArrowLeft') step(-1);
+      }}
+      onTouchStart={(e) => {
+        touchStart.current =
+          e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+      }}
+      onTouchEnd={(e) => {
+        const start = touchStart.current;
+        touchStart.current = null;
+        if (!start) return;
+        const dx = e.changedTouches[0].clientX - start.x;
+        const dy = e.changedTouches[0].clientY - start.y;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+      }}
+    >
+      <figure>
+        <img key={current.src} src={photo(current.src, 'c_limit,w_1600,h_1600')} alt={current.alt} />
+        <figcaption aria-live="polite">
+          <span>
+            {current.event}: {current.alt}
+          </span>
+          <span className="lightbox-count">
+            {index + 1}/{photos.length}
+          </span>
+        </figcaption>
+      </figure>
+      <div className="lightbox-controls">
+        <button type="button" className="text-button" onClick={() => step(-1)}>
+          [Previous]
+        </button>
+        <button type="button" className="text-button" onClick={() => step(1)}>
+          [Next]
+        </button>
+        <button type="button" className="text-button" onClick={onClose}>
+          [Close]
+        </button>
+      </div>
+    </dialog>
+  );
+};
 
-    return (
-        <>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 auto-rows-[200px]">
-                {images.map((image) => (
-                    <div
-                        key={image.id}
-                        className={`group relative overflow-hidden border-2 border-[var(--text-color)] bg-[#111] cursor-pointer transition-all duration-300 hover:border-[var(--accent-green)] ${getSpanClass(image.span)}`}
-                        onClick={() => setSelectedImage(image)}
-                    >
-                        {/* Corner decorations */}
-                        <div className="absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-[var(--accent-green)] opacity-0 group-hover:opacity-100 transition-opacity z-10"></div>
-                        <div className="absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-[var(--accent-green)] opacity-0 group-hover:opacity-100 transition-opacity z-10"></div>
+export const Gallery: React.FC<{ photos: CaptionedPhoto[] }> = ({ photos }) => {
+  const [open, setOpen] = useState<number | null>(null);
 
-                        <img
-                            src={image.src}
-                            alt={image.alt}
-                            className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-105"
-                        />
-
-                        {/* Scan line effect on hover */}
-                        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[var(--accent-green)] to-transparent opacity-0 group-hover:opacity-10 pointer-events-none"></div>
-                    </div>
-                ))}
-            </div>
-
-            {/* Lightbox Modal */}
-            {selectedImage && (
-                <div
-                    className="fixed inset-0 bg-black bg-opacity-90 z-50 flex items-center justify-center p-8"
-                    onClick={() => setSelectedImage(null)}
-                >
-                    <div className="relative max-w-5xl max-h-full">
-                        {/* Close button */}
-                        <button
-                            className="absolute -top-12 right-0 text-[var(--text-color)] hover:text-[var(--accent-green)] text-2xl font-mono"
-                            onClick={() => setSelectedImage(null)}
-                        >
-                            [X_CLOSE]
-                        </button>
-
-                        <div className="border-4 border-[var(--text-color)] p-2 bg-black">
-                            <img
-                                src={selectedImage.src}
-                                alt={selectedImage.alt}
-                                className="max-w-full max-h-[80vh] object-contain"
-                            />
-                        </div>
-
-                        <p className="text-center text-[var(--accent-green)] font-mono mt-4">
-                            {selectedImage.alt}
-                        </p>
-                    </div>
-                </div>
-            )}
-        </>
-    );
+  return (
+    <>
+      <ul className="photo-grid">
+        {photos.map((item, i) => (
+          <li key={item.src}>
+            <button type="button" onClick={() => setOpen(i)} aria-label={`Open photo: ${item.alt}`}>
+              <img src={photo(item.src, 'c_fill,g_auto,w_480,h_360', 'q_auto:eco')} alt="" width={480} height={360} loading="lazy" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {open !== null && photos[open] && (
+        <Lightbox photos={photos} index={open} onMove={setOpen} onClose={() => setOpen(null)} />
+      )}
+    </>
+  );
 };
